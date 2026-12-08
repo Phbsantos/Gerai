@@ -1,0 +1,100 @@
+{
+  "name": "Equitar - Refinar Evolucao com Gemini",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "relatorios/refinar-evolucao",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-refinar-evolucao",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "equitar-refinar-evolucao"
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ 'Paciente: ' + ($json.body.pacienteNome || 'Não informado') + '\\nData da sessão: ' + ($json.body.dataReferencia || 'Não informada') + '\\n\\nNotas/ditado do profissional:\\n' + ($json.body.textoBruto || '') }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "Você é um assistente especializado na redação técnica de evoluções clínicas de hipoterapia em português brasileiro.\n\nREGRAS OBRIGATÓRIAS:\n1. Use exclusivamente os fatos fornecidos nas notas/ditado do profissional.\n2. NUNCA invente dados, datas, diagnósticos, comportamentos, evoluções ou condutas que não estejam explícitos na entrada.\n3. Escreva em português brasileiro formal, claro, coeso e objetivo, em terceira pessoa.\n4. Seja conciso (entre 3 e 5 linhas), adequado ao espaço da ficha Evolução de Hipoterapia.\n5. Responda APENAS com o texto da evolução pronto para uso, sem introduções, despedidas ou comentários extras.\n6. Utilize SOMENTE texto simples (plain text). NÃO use Markdown (sem **, *, #, listas com -, ou blocos de código).\n7. Remova hesitações e vícios da fala informal do ditado por voz, preservando integralmente o sentido técnico."
+        }
+      },
+      "id": "gemini-refinar-evolucao",
+      "name": "Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"textoRefinado\": {{ JSON.stringify($json.content?.parts?.[0]?.text ?? $json.text ?? $json.output ?? '') }}\n}",
+        "options": {}
+      },
+      "id": "respond-refinar-evolucao",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Google Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
