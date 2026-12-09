@@ -18,18 +18,18 @@ Este documento define as regras obrigatórias para **dois contextos de IA** que 
 ### 2. Arquitetura e Segurança
 - **Proxy obrigatório via Next.js API Routes:** componentes client-side (`'use client'`) **nunca** devem chamar diretamente a URL do n8n ou armazenar `N8N_API_KEY`. Toda chamada passa por `/api/...` no servidor Next.js.
 - **Proteção de rotas:** todas as páginas internas e API Routes (exceto login/logout) devem validar a sessão autenticada antes de consultar ou enviar dados ao n8n.
-- **Sem segredos no código:** `N8N_BASE_URL`, `N8N_API_KEY`, `APP_PASSWORD` e `SESSION_SECRET` devem residir exclusivamente em variáveis de ambiente (`.env.local` fora do Git e painel da Vercel).
+- **Sem segredos no código:** `N8N_BASE_URL`, `N8N_API_KEY`, `APP_PASSWORD` e `SESSION_SECRET` devem residir exclusivamente em variáveis de ambiente (`.env.local` fora do Git e painel da Netlify).
 - **Privacidade (dados clínicos):** nunca logar no console de produção `observacoes_originais`, `conteudo_final`, transcrições de áudio ou nomes de pacientes junto a erros detalhados; nunca incluir dados de pacientes reais em arquivos de teste ou exemplos commitados.
 
 ### 3. Convenções de Código e Stack
-- **Stack fixa do front-end:** Next.js (App Router) + React + TypeScript estrito + Tailwind CSS, compatível com deploy padrão na Vercel (Node.js runtime para a rota que lê templates `.docx` do disco e usa `docxtemplater`).
+- **Stack fixa do front-end:** Next.js (App Router) + React + TypeScript estrito + Tailwind CSS, compatível com deploy padrão na Netlify (`@netlify/plugin-nextjs`, Node.js runtime para a rota que lê arquivos do disco).
 - **Contratos tipados:** centralizar em `src/types/` as interfaces TypeScript que espelham exatamente o JSON trocado com os 5 webhooks do n8n (`Paciente`, `Relatorio`, `TipoRelatorio`, `StatusRelatorio`, `ChecklistItem`).
 - **Interface em Português (PT-BR):** todos os rótulos, mensagens de validação, estados vazios, botões e feedbacks ao usuário devem estar em português brasileiro claro e objetivo.
 - **Resiliência de rede:** tratar timeouts e erros dos webhooks do n8n (especialmente nas rotas com envio de áudio e processamento pelo Gemini), exibindo feedback claro ao usuário sem perder os dados preenchidos no formulário.
 - **Gravação de áudio no navegador:** utilizar `MediaRecorder` com fallback para upload manual de arquivo de áudio (`input type="file" accept="audio/*"`), garantindo compatibilidade entre desktop e mobile.
 
 ### 4. O que Evitar
-- Não criar um backend Node/Express/Fastify separado para acessar o Postgres diretamente da Vercel quando o fluxo já está definido no n8n.
+- Não criar um backend Node/Express/Fastify separado para acessar o Postgres diretamente da Netlify quando o fluxo já está definido no n8n.
 - Não alterar a estratégia de consolidação em cascata: Mensal consome apenas Evoluções `finalizado`; Semestral consome apenas Mensais `finalizado`.
 - Não inventar marcadores no código `.docx` sem alinhá-los aos arquivos reais em `templates/`.
 

@@ -17,9 +17,9 @@ npm run dev
 
 Acesse `http://localhost:3000`.
 
-## Variáveis de ambiente (Local e Vercel)
+## Variáveis de ambiente (Local e Netlify)
 
-Configure as variáveis abaixo no arquivo `.env.local` (localmente) e em **Settings → Environment Variables** no projeto da **Vercel**:
+Configure as variáveis abaixo no arquivo `.env.local` (localmente) e em **Site configuration → Environment variables** no projeto da **Netlify**:
 
 | Variável | Descrição | Obrigatória |
 | :--- | :--- | :--- |

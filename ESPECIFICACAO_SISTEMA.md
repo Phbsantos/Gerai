@@ -16,11 +16,11 @@ Os relatórios são preenchidos de forma individual, porém **se alimentam em ca
 
 | Camada | Tecnologia | Hospedagem / Local |
 | :--- | :--- | :--- |
-| **Front-end + BFF (Proxy)** | Next.js (App Router), React, TypeScript, Tailwind CSS | Vercel |
+| **Front-end + BFF (Proxy)** | Next.js (App Router), React, TypeScript, Tailwind CSS | Netlify |
 | **Orquestração e Backend** | n8n (Webhooks + fluxos) | VPS (Docker já existente) |
 | **Banco de Dados** | PostgreSQL | VPS (instância já existente) |
 | **Inteligência Artificial** | Google Gemini (multimodal: texto + áudio nativo) | Integrado via n8n |
-| **Exportação `.docx`** | `docxtemplater` + `pizzip` (API Route Next.js) | Vercel (download no navegador) |
+| **Exportação `.docx`** | `docxtemplater` + `pizzip` (API Route Next.js) | Netlify (download no navegador) |
 
 ---
 
@@ -30,7 +30,7 @@ Os relatórios são preenchidos de forma individual, porém **se alimentam em ca
 [Navegador do Usuário]
         │  (HTTPS + Sessão autenticada)
         ▼
-[Next.js App Router + API Routes (Vercel)]
+[Next.js App Router + API Routes (Netlify)]
         │  - Autenticação do usuário único
         │  - Proxy seguro para o n8n (injeta x-api-key no servidor, evita CORS)
         │  - Preenchimento dos templates .docx e entrega para download
@@ -41,7 +41,7 @@ Os relatórios são preenchidos de forma individual, porém **se alimentam em ca
 ```
 
 ### Decisões arquiteturais principais
-- O navegador **nunca** chama webhooks do n8n diretamente. Toda comunicação passa pelas *API Routes* do Next.js na Vercel.
+- O navegador **nunca** chama webhooks do n8n diretamente. Toda comunicação passa pelas *API Routes* do Next.js na Netlify.
 - O n8n centraliza as regras de acesso ao PostgreSQL e a orquestração de prompts/áudio com o Google Gemini.
 - A exportação `.docx` ocorre sob demanda via API Route do Next.js, preenchendo os templates locais armazenados no repositório (`templates/`) e devolvendo o arquivo binário diretamente para download no navegador.
 
@@ -51,7 +51,7 @@ Os relatórios são preenchidos de forma individual, porém **se alimentam em ca
 
 ### RF01 — Autenticação (v1 — Usuário Único)
 - Acesso restrito a um único profissional nessa primeira versão.
-- Tela de login simples no front-end protegida por senha/sessão configurada via variáveis de ambiente na Vercel (cookie `HttpOnly`, `Secure`).
+- Tela de login simples no front-end protegida por senha/sessão configurada via variáveis de ambiente na Netlify (cookie `HttpOnly`, `Secure`).
 
 ### RF02 — Gestão de Pacientes
 - Cadastrar paciente informando apenas `nome_completo`.
@@ -89,7 +89,7 @@ Os relatórios são preenchidos de forma individual, porém **se alimentam em ca
 ## 5. Requisitos Não Funcionais e Segurança (LGPD)
 
 - **Tráfego criptografado:** VPS com n8n acessível exclusivamente via HTTPS (reverse proxy com TLS válido).
-- **Autenticação entre serviços:** todos os webhooks do n8n validam o cabeçalho `x-api-key` com segredo forte compartilhado apenas entre Vercel (server-side) e n8n.
+- **Autenticação entre serviços:** todos os webhooks do n8n validam o cabeçalho `x-api-key` com segredo forte compartilhado apenas entre Netlify (server-side) e n8n.
 - **Proteção de dados sensíveis:** dados de saúde de pacientes não devem ser expostos em logs públicos, URLs (query strings com dados clínicos) ou repositório Git.
 - **Descarte de áudio:** arquivos de áudio enviados servem apenas para processamento imediato pelo Gemini no fluxo do n8n, não sendo armazenados permanentemente no banco ou disco após a resposta.
 - **Minimização de dados:** cadastro de paciente armazena apenas o `nome_completo` na v1.
@@ -240,7 +240,7 @@ Os documentos Word devem conter marcadores simples compatíveis com `docxtemplat
 
 *(Os nomes exatos dos marcadores serão confirmados após inspeção dos arquivos `.docx` originais.)*
 
-### Variáveis de Ambiente esperadas (Vercel — Server-side)
+### Variáveis de Ambiente esperadas (Netlify — Server-side)
 - `N8N_BASE_URL` — URL HTTPS base dos webhooks do n8n na VPS.
 - `N8N_API_KEY` — Segredo enviado no cabeçalho `x-api-key`.
 - `APP_PASSWORD` — Senha de acesso do usuário único na v1.
