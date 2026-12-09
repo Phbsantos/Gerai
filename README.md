@@ -23,7 +23,7 @@ Configure as variáveis abaixo no arquivo `.env.local` (localmente) e em **Site 
 
 | Variável | Descrição | Obrigatória |
 | :--- | :--- | :--- |
-| `N8N_REFINAR_EVOLUCAO_URL` | URL do webhook do n8n (`https://38-72-132-152.sslip.io/webhook/relatorios/refinar-evolucao`) | Sim (para usar Gemini no n8n) |
+| `N8N_REFINAR_EVOLUCAO_URL` | URL do webhook do n8n (`https://seu-n8n.seudominio.com/webhook/relatorios/refinar-evolucao`) | Sim (para usar Gemini no n8n) |
 | `N8N_API_KEY` | Token enviado no cabeçalho `x-api-key`, caso o Webhook do n8n exija `Header Auth` | Opcional |
 
 ## Fluxo do n8n
